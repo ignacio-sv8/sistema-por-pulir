@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registrar Mantención</title>
+  <link rel="stylesheet" href="general.css">
+  <link rel="stylesheet" href="panelcontrol.css">
+<link rel="stylesheet" href="registrar-mantencion-fixed.css">
+  
+
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <h2>Panel de Control</h2>
+      <a href="dashboard.html" class="module-item">🏠 HOME</a>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🔧 Módulo de Mantención</div>
+      <div class="module-content">
+        <a href="mantencion.html" class="module-item">Maquinaria en Mantención</a>
+        <a href="stock.html" class="module-item active">Repuestos Stock</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🛠️ Inventario de Herramientas</div>
+      <div class="module-content">
+        <a href="registrarherramienta.html" class="module-item">Registrar Herramienta</a>
+        <a href="inventario.html" class="module-item">Inventario</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">📋 Operaciones</div>
+      <div class="module-content">
+        <a href="registrararriendo.html" class="module-item">Registrar Arriendo</a>
+        <a href="arriendo.html" class="module-item">Arriendos Activos</a>
+        <a href="arriendotabla.html" class="module-item">gestion de arriendos</a>
+        <a href="historialarriendo.html" class="module-item">Historial de Arriendos</a>
+      </div>
+    </div>
+  </div>
+  
+   <div class="main-content">
+    <h1>Registrar Mantención</h1>
+
+    <div id="infoHerramienta" class="info-box"></div>
+
+    <form id="formMantencion">
+      <div class="form-container">
+        <div class="form-group with-icon" data-icon="🔧">
+          <label for="tipoMantencion" class="required">Tipo de Mantención</label>
+          <select name="tipoMantencion" required>
+            <option value="">Seleccionar tipo...</option>
+            <option value="Correctiva">Correctiva</option>
+            <option value="Preventiva">Preventiva</option>
+            <option value="Preventiva">Reparación Total</option>
+            <option value="Preventiva">Aseo</option>
+          </select>
+        </div>
+
+        <div class="form-group with-icon" data-icon="⚡">
+          <label for="prioridad" class="required">Prioridad</label>
+          <select name="prioridad" required>
+            <option value="">Seleccionar prioridad...</option>
+            <option value="Alta">Alta</option>
+            <option value="Media">Media</option>
+            <option value="Baja">Baja</option>
+          </select>
+        </div>
+
+        <div class="form-group with-icon" data-icon="⚠️">
+          <label for="tipoFalla" class="required">Tipo de Falla / Daño</label>
+          <select name="tipoFalla" id="tipoFalla" required>
+            <option value="">Seleccionar tipo de falla...</option>
+            <option value="DanoElectrico">Daño Eléctrico</option>
+            <option value="DanoMecanico">Daño Mecánico</option>
+            <option value="DanoUsoYMantenimiento">Daño por Uso</option>
+            <option value="Otro">Otro Tipo de Daño</option>
+          </select>
+        </div>
+
+        <div class="form-group with-icon" data-icon="📅">
+          <label for="fechaFalla">Fecha de Falla</label>
+          <input type="date" name="fechaFalla">
+        </div>
+
+        <div class="form-group with-icon" data-icon="📆">
+          <label for="fechaProgramada" class="required">Fecha Programada</label>
+          <input type="date" name="fechaProgramada" required>
+        </div>
+
+        <div class="form-group with-icon" data-icon="👷">
+          <label for="tecnico" class="required">Técnico Responsable</label>
+          <input type="text" name="tecnico" placeholder="Nombre del técnico..." required>
+        </div>
+
+        <div class="form-group with-icon" data-icon="💰">
+          <label for="costo">Costo Estimado</label>
+          <input type="number" name="costo" step="0.01" placeholder="0.00">
+        </div>
+
+        <div class="form-group with-icon" data-icon="📊">
+          <label for="estado">Estado</label>
+          <select name="estado">
+            <option value="Pendiente">Pendiente</option>
+            <option value="En proceso">En Proceso</option>
+          </select>
+        </div>
+
+        <div class="form-group with-icon" data-icon="📍">
+          <label for="ubicacion">Ubicación</label>
+          <input type="text" name="ubicacion" placeholder="Ubicación del equipo...">
+        </div>
+      </div>
+
+      <div class="form-group full-width">
+        <label for="observaciones">Observaciones</label>
+        <textarea name="observaciones" id="observaciones" rows="4" placeholder="Describe los detalles de la mantención, problemas encontrados, etc..."></textarea>
+      </div>
+
+      <button type="submit">Registrar Mantención</button>
+    </form>
+</div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const supabaseUrl = 'https://drlrjtloiopzwhqwsgqi.supabase.co';
+  const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRybHJqdGxvaW9wendocXdzZ3FpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM0NTAwMzksImV4cCI6MjA2OTAyNjAzOX0.7f1255DDCGnNuxIOPCsXnH6RoF30l3SkLvv6f2YLXNA';
+
+  const { createClient } = supabase;
+  const supabaseClient = createClient(supabaseUrl, supabaseKey);
+
+  // 1. Cargar la información de la herramienta al cargar la página
+  window.onload = function () {
+    const herramientaSeleccionada = JSON.parse(sessionStorage.getItem('herramientaMantencion'));
+    if (herramientaSeleccionada) {
+      const infoDiv = document.getElementById('infoHerramienta');
+      infoDiv.innerHTML = `
+        <strong>Herramienta Seleccionada:</strong><br>
+        ID: ${herramientaSeleccionada.id}<br>
+        Nombre: ${herramientaSeleccionada.nombre}<br>
+        N° Serie: ${herramientaSeleccionada.serie}<br>
+        Marca: ${herramientaSeleccionada.marca}<br>
+        Modelo: ${herramientaSeleccionada.modelo}<br>
+        Estado actual: ${herramientaSeleccionada.estado}
+      `;
+    } else {
+        // Si no hay herramienta, no se puede registrar mantención
+        document.getElementById('formMantencion').innerHTML = '<p>No se ha seleccionado ninguna herramienta. Por favor, vuelva al inventario.</p>';
+    }
+  };
+
+  // Validación en tiempo real
+  document.querySelectorAll('input[required], select[required]').forEach(input => {
+    input.addEventListener('blur', function() {
+      const formGroup = this.closest('.form-group');
+      if (this.value.trim() === '') {
+        formGroup.classList.add('error');
+        formGroup.classList.remove('success');
+      } else {
+        formGroup.classList.remove('error');
+        formGroup.classList.add('success');
+      }
+    });
+  });
+
+  // 2. Escuchar el evento de envío del formulario
+  document.getElementById('formMantencion').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const herramientaSeleccionada = JSON.parse(sessionStorage.getItem('herramientaMantencion'));
+    if (!herramientaSeleccionada) {
+      alert('Error: No se encontró la herramienta seleccionada. Vuelva al inventario.');
+      return;
+    }
+
+    const formData = new FormData(this);
+
+    // 3. Construir el objeto para la tabla "mantenimientos"
+    const mantencion = {
+      herramienta_id: herramientaSeleccionada.id,
+      herramienta_serie: herramientaSeleccionada.serie,
+      tipo_mantenimiento: formData.get('tipoMantencion'),
+      prioridad: formData.get('prioridad'),
+      tipo_falla: formData.get('tipoFalla'),
+      fecha_falla: formData.get('fechaFalla') || null,
+      fecha_programada: formData.get('fechaProgramada'),
+      tecnico: formData.get('tecnico'),
+      costo: parseFloat(formData.get('costo')) || 0,
+      estado: formData.get('estado'),
+      ubicacion: formData.get('ubicacion'),
+      observaciones: formData.get('observaciones')
+    };
+
+    // Validación simple
+    if (!mantencion.tipo_mantenimiento || !mantencion.prioridad || !mantencion.fecha_programada || !mantencion.tecnico) {
+      alert('Por favor complete todos los campos obligatorios (*)');
+      return;
+    }
+
+    // Deshabilitar botón mientras se procesa
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Procesando...';
+    submitBtn.disabled = true;
+
+    // 4. Insertar el nuevo registro en Supabase
+    const { data: mantencionData, error: mantencionError } = await supabaseClient
+      .from('mantenimientos')
+      .insert([mantencion])
+      .select();
+
+    if (mantencionError) {
+      console.error('Error al registrar la mantención:', mantencionError);
+      alert('Error al registrar la mantención: ' + mantencionError.message);
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+      return;
+    }
+
+    // 5. Si la inserción fue exitosa, actualizar el estado de la herramienta original
+    const { error: herramientaError } = await supabaseClient
+      .from('herramientas')
+      .update({ estado: 'En Mantención' }) // Cambia el estado
+      .eq('id', herramientaSeleccionada.id); // De la herramienta correcta
+
+    if (herramientaError) {
+        console.error('Error al actualizar la herramienta:', herramientaError);
+        alert('La mantención se registró, pero hubo un error al actualizar el estado de la herramienta.');
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+        return;
+    }
+    
+    // 6. Limpiar y redirigir
+    localStorage.removeItem('herramientaMantencion');
+    alert('¡Mantención registrada exitosamente!');
+    window.location.href = 'mantencion.html'; // Redirige a la página de mantenciones
+  });
+
+  
+</script>
+<script src="permisos.js"></script>
+</body>
+</html>

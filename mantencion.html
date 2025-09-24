@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Maquinaria en Mantención</title>
+  <link rel="stylesheet" href="mantencion.css">
+  <link rel="stylesheet" href="panelcontrol.css">
+  <style>
+    /* Estilos adicionales para el modal de repuestos */
+    .btn-repuestos {
+      background-color: #17a2b8;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+      margin: 2px;
+    }
+    
+    .btn-repuestos:hover {
+      background-color: #138496;
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal-content {
+      background-color: white;
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+    
+    .save-btn {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    
+    .cancel-btn {
+      background-color: #6c757d;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    
+    .save-btn:hover {
+      background-color: #218838;
+    }
+    
+    .cancel-btn:hover {
+      background-color: #5a6268;
+    }
+
+    /* Estilos para la tabla de repuestos usados */
+    #tabla-repuestos-usados {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    #tabla-repuestos-usados th,
+    #tabla-repuestos-usados td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+
+    #tabla-repuestos-usados th {
+      background-color: #f5f5f5;
+      font-weight: bold;
+    }
+
+    .btn-danger {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .btn-danger:hover {
+      background-color: #c82333;
+    }
+
+    .btn-small {
+      font-size: 11px;
+      padding: 4px 8px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <h2>Panel de Control</h2>
+      <a href="dashboard.html" class="module-item">🏠 HOME</a>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🔧 Módulo de Mantención</div>
+      <div class="module-content">
+        <a href="mantencion.html" class="module-item">Maquinaria en Mantención</a>
+        <a href="stock.html" class="module-item active">Repuestos Stock</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🛠️ Inventario de Herramientas</div>
+      <div class="module-content">
+        <a href="registrarherramienta.html" class="module-item">Registrar Herramienta</a>
+        <a href="inventario.html" class="module-item">Inventario</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">📋 Operaciones</div>
+      <div class="module-content">
+        <a href="registrararriendo.html" class="module-item">Registrar Arriendo</a>
+        <a href="arriendo.html" class="module-item">Arriendos Activos</a>
+        <a href="arriendotabla.html" class="module-item">gestion de arriendos</a>
+        <a href="historialarriendo.html" class="module-item">Historial de Arriendos</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="content">
+      <h1>Maquinaria en Mantención</h1>
+      <input type="text" id="buscarInput" placeholder="Buscar herramienta..." onkeyup="filtrarTabla()" style="margin-bottom: 10px; padding: 6px; width: 100%; max-width: 300px;">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID Mantención</th>
+            <th>ID Máquina</th>
+            <th>Nombre</th>
+            <th>Tipo</th>
+            <th>Prioridad</th>
+            <th>Estado</th>
+            <th>Técnico</th>
+            <th>Fecha Programada</th>
+            <th>Costo</th>
+            <th>Ubicación</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-mantenciones"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal de edición -->
+  <div class="modal" id="modalEditar">
+    <div class="modal-content">
+      <h3>Editar Mantención</h3>
+      <input type="hidden" id="edit-id">
+
+      <label for="edit-tipo">Tipo de Mantenimiento</label>
+      <select id="edit-tipo">
+        <option value="Preventivo">Preventivo</option>
+        <option value="Correctivo">Correctivo</option>
+        <option value="Emergencia">Reparacion</option>
+      </select>
+
+      <label for="edit-tecnico">Técnico</label>
+      <input type="text" id="edit-tecnico">
+
+      <label for="edit-fecha">Fecha Programada</label>
+      <input type="date" id="edit-fecha">
+
+      <label for="edit-prioridad">Prioridad</label>
+      <select id="edit-prioridad">
+        <option value="Alta">Alta</option>
+        <option value="Media">Media</option>
+        <option value="Baja">Baja</option>
+        <option value="Crítica">Crítica</option>
+        <option value="Urgente">Urgente</option>
+      </select>
+
+      <!-- SOLO UN SELECT DE ESTADO - CON TODAS LAS OPCIONES -->
+      <label for="edit-estado">Estado</label>
+      <select id="edit-estado">
+        <!-- Estados básicos -->
+        <option value="Pendiente">Pendiente</option>
+        <option value="En proceso">En proceso</option>
+        <option value="Completada">Completada</option>
+        
+        <!-- Estados de espera/bloqueo -->
+        <option value="Esperando repuestos">Esperando repuestos</option>
+        <option value="Falta de repuestos">Falta de repuestos</option>
+        <option value="Técnico no asignado">Técnico no asignado</option>
+        <option value="Esperando aprobación">Esperando aprobación</option>
+        <option value="Esperando herramientas">Esperando herramientas</option>
+        <option value="Esperando diagnóstico">Esperando diagnóstico</option>
+        
+        <!-- Estados de proceso -->
+        <option value="Diagnóstico en curso">Diagnóstico en curso</option>
+        <option value="Reparación en proceso">Reparación en proceso</option>
+        <option value="Pruebas en curso">Pruebas en curso</option>
+        <option value="Calibración">Calibración</option>
+        
+        <!-- Estados de pausa/suspensión -->
+        <option value="Pausada">Pausada</option>
+        <option value="Suspendida por clima">Suspendida por clima</option>
+        <option value="Suspendida por seguridad">Suspendida por seguridad</option>
+        <option value="Reprogramada">Reprogramada</option>
+        
+        <!-- Estados de revisión -->
+        <option value="En revisión">En revisión</option>
+        <option value="Esperando validación">Esperando validación</option>
+        <option value="Control de calidad">Control de calidad</option>
+        
+        <!-- Estados problemáticos -->
+        <option value="Con problemas">Con problemas</option>
+        <option value="Requiere especialista">Requiere especialista</option>
+        <option value="Fuera de garantía">Fuera de garantía</option>
+        <option value="Necesita presupuesto">Necesita presupuesto</option>
+        
+        <!-- Estados especiales -->
+        <option value="Mantenimiento externo">Mantenimiento externo</option>
+        <option value="En taller externo">En taller externo</option>
+        <option value="Esperando proveedor">Esperando proveedor</option>
+        
+        <!-- Estados finales -->
+        <option value="Cancelada">Cancelada</option>
+        <option value="No reparable">No reparable</option>
+      </select>
+
+      <label for="edit-costo">Costo</label>
+      <input type="number" id="edit-costo" step="0.01" min="0">
+
+      <label for="edit-ubicacion">Ubicación</label>
+      <input type="text" id="edit-ubicacion">
+
+      <label for="edit-observaciones">Observaciones</label>
+      <textarea id="edit-observaciones" rows="4" placeholder="Ingrese observaciones sobre la mantención..."></textarea>
+
+      <div class="modal-actions">
+        <button class="save-btn" onclick="guardarEdicion()">Guardar</button>
+        <button class="cancel-btn" onclick="cerrarModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de gestión de repuestos -->
+  <div class="modal" id="modalRepuestos">
+    <div class="modal-content" style="max-width: 800px;">
+      <h3>🔧 Gestionar Repuestos</h3>
+      <input type="hidden" id="repuestos-mantencion-id">
+      
+      <div style="margin-bottom: 20px;">
+        <strong>Mantención: </strong><span id="repuestos-mantencion-nombre"></span>
+      </div>
+
+      <!-- Agregar repuesto -->
+      <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+        <h4>➕ Agregar Repuesto</h4>
+        
+        <label for="select-repuesto">Seleccionar Repuesto</label>
+        <select id="select-repuesto" style="width: 100%; padding: 8px; margin-bottom: 10px;">
+          <option value="">Seleccionar repuesto...</option>
+        </select>
+
+        <!-- Los divs de descripción y precio se crean dinámicamente aquí -->
+
+        <label for="cantidad-repuesto">Cantidad a usar</label>
+        <input type="number" id="cantidad-repuesto" min="1" style="width: 100%; padding: 8px; margin-bottom: 10px;">
+
+        <button class="save-btn" onclick="agregarRepuestoAMantencion()">Agregar Repuesto</button>
+      </div>
+
+      <!-- Lista de repuestos usados -->
+      <div>
+        <h4>📋 Repuestos Usados en esta Mantención</h4>
+        <table id="tabla-repuestos-usados">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nombre</th>
+              <th>Descripción</th>
+              <th>Cantidad</th>
+              <th>Precio Unit.</th>
+              <th>Total</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-repuestos-usados">
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions" style="margin-top: 20px;">
+        <button class="cancel-btn" onclick="cerrarModalRepuestos()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="mantencion.js"></script>
+<script src="permisos.js"></script>
+</body>
+</html>

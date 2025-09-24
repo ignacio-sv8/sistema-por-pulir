@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inventario de Herramientas</title>
+  <link rel="stylesheet" href="panelcontrol.css">
+  <link rel="stylesheet" href="paginacion.css">
+  <link rel="stylesheet" href="inventario.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <h2>Panel de Control</h2>
+      <a href="dashboard.html" class="module-item">🏠 HOME</a>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🔧 Módulo de Mantención</div>
+      <div class="module-content">
+        <a href="mantencion.html" class="module-item">Maquinaria en Mantención</a>
+        <a href="stock.html" class="module-item active">Repuestos Stock</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🛠️ Inventario de Herramientas</div>
+      <div class="module-content">
+        <a href="registrarherramienta.html" class="module-item">Registrar Herramienta</a>
+        <a href="inventario.html" class="module-item">Inventario</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">📋 Operaciones</div>
+      <div class="module-content">
+        <a href="registrararriendo.html" class="module-item">Registrar Arriendo</a>
+        <a href="arriendo.html" class="module-item">Arriendos Activos</a>
+        <a href="arriendotabla.html" class="module-item">Gestión de arriendos</a>
+        <a href="historialarriendo.html" class="module-item">Historial de Arriendos</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <header class="top-bar">
+      <div class="user-info">
+        <span class="user-name">Usuario</span>
+        <div class="user-avatar">
+      </div>
+    </header>
+
+    <!-- Sección de Inventario -->
+    <div id="inventario" class="seccion active">
+      <h2>Inventario de Herramientas</h2>
+
+      <!-- Contenedor de búsqueda mejorado -->
+      <div class="search-container">
+        <input type="text" id="buscarInput" placeholder="Búsqueda inteligente: nombre, serie, marca, ranking, estado..." onkeyup="filtrarTabla()">
+      </div>
+
+      <!-- Tips de búsqueda -->
+      <div class="search-tips" style="display: none;" id="searchTips">
+        <strong>Búsqueda inteligente disponible:</strong><br>
+        • Por campos básicos: nombre, serie, marca, modelo, etc.<br>
+        • Por ranking: "top", "ranking 1", "#1", "muy bueno", etc.<br>
+        • Por métricas: "dias arrendados", "mantenciones", "ingresos"<br>
+        • Por estado: "disponible", "mantención", "arriendo"<br>
+        
+        <div class="search-examples">
+          <span class="search-example" onclick="buscarEjemplo('top')">top</span>
+          <span class="search-example" onclick="buscarEjemplo('ranking 1')">#1</span>
+          <span class="search-example" onclick="buscarEjemplo('disponible')">disponible</span>
+          <span class="search-example" onclick="buscarEjemplo('dias')">días arrendados</span>
+          <span class="search-example" onclick="buscarEjemplo('mantenciones')">mantenciones</span>
+        </div>
+      </div>
+
+      <table id="tablaInventario">
+        <thead>
+          <tr>
+            <!-- Los encabezados se generan dinámicamente desde JavaScript -->
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+  <!-- MODAL DE EDICIÓN -->
+  <div class="modal" id="modalEditar">
+    <div class="modal-content">
+      <h3>Editar Herramienta</h3>
+      <form onsubmit="event.preventDefault(); guardarEdicion();">
+        <input type="hidden" id="edit-id" />
+
+        <label>Nombre:</label>
+        <input type="text" id="edit-nombre" required />
+
+        <label>Serie:</label>
+        <input type="text" id="edit-serie" required />
+
+        <label>Marca:</label>
+        <input type="text" id="edit-marca" required />
+
+        <label>Modelo:</label>
+        <input type="text" id="edit-modelo" required />
+
+        <label>Tipo:</label>
+        <input type="text" id="edit-tipo" required />
+
+        <label>Estado:</label>
+        <select id="edit-estado">
+          <option>Disponible</option>
+          <option>Fuera de Servicio</option>
+          <option>Extraviada</option>
+        </select>
+
+        <label>Ubicación:</label>
+        <input type="text" id="edit-ubicacion" placeholder="Ejemplo: Bodega A, Sector 1, Camión 3, etc." />
+
+        <label>Imagen (URL):</label>
+        <input type="text" id="edit-imagen" />
+
+        <label>Fecha:</label>
+        <input type="date" id="edit-fecha" required />
+
+        <label>Categoría:</label>
+        <input type="text" id="edit-categoria" required />
+
+        <label>Peso:</label>
+        <input type="text" id="edit-peso" required />
+
+        <div class="modal-actions">
+          <button type="submit">Guardar</button>
+          <button type="button" onclick="cerrarModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL HISTORIAL -->
+  <div class="modal" id="modalHistorial">
+    <div class="modal-content">
+      <h2>Historial</h2>
+      <div id="historialContenido"></div>
+      <div class="modal-actions">
+        <button onclick="cerrarHistorial()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL RANKING DETALLADO -->
+<div class="modal" id="modalRanking">
+  <div class="modal-content" style="max-width: 900px; max-height: 95vh;">
+    <h2>📊 Análisis de Ranking</h2>
+    <div id="rankingDetalladoContenido"></div>
+    <div class="modal-actions" style="margin-top: 20px; text-align: center;">
+      <button onclick="cerrarModalRanking()" style="background: #6c757d; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem;">
+        Cerrar
+      </button>
+    </div>
+  </div>
+</div>
+  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="inventario.js"></script>
+  <script src="permisos.js"></script>
+  
+  <script>
+    // Función para mostrar/ocultar tips de búsqueda
+    document.getElementById('buscarInput').addEventListener('focus', function() {
+      document.getElementById('searchTips').style.display = 'block';
+    });
+
+    document.getElementById('buscarInput').addEventListener('blur', function() {
+      setTimeout(() => {
+        document.getElementById('searchTips').style.display = 'none';
+      }, 200);
+    });
+
+    // Función para usar ejemplos de búsqueda
+    function buscarEjemplo(termino) {
+      document.getElementById('buscarInput').value = termino;
+      filtrarTabla();
+      document.getElementById('searchTips').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
